@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ChainSentinel AI Dashboard</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 24px; background: #0b0f16; color: #e5e7eb; }
+    h1 { margin-bottom: 4px; }
+    .subtitle { color: #9ca3af; margin-bottom: 20px; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { text-align: left; padding: 10px; border-bottom: 1px solid #1f2937; }
+    th { color: #93c5fd; }
+    .badge { padding: 4px 8px; border-radius: 6px; font-weight: bold; }
+    .HIGH { background: #7f1d1d; color: #fecaca; }
+    .MEDIUM { background: #78350f; color: #fde68a; }
+    .LOW { background: #064e3b; color: #bbf7d0; }
+  </style>
+</head>
+<body>
+  <h1>ChainSentinel AI</h1>
+  <div class="subtitle">Real-time BNB Chain security monitoring dashboard</div>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Timestamp</th>
+        <th>Contract</th>
+        <th>Risk Score</th>
+        <th>Risk Level</th>
+        <th>Issues</th>
+      </tr>
+    </thead>
+    <tbody id="alerts-body"></tbody>
+  </table>
+
+  <script>
+    const apiBase = window.location.origin === "null"
+      ? "http://localhost:8000"
+      : window.location.origin;
+
+    function formatTime(epoch) {
+      if (!epoch) return "-";
+      return new Date(epoch * 1000).toLocaleTimeString();
+    }
+
+    async function loadAlerts() {
+      try {
+        const res = await fetch(`${apiBase}/alerts?limit=50`);
+        const data = await res.json();
+        const body = document.getElementById("alerts-body");
+        body.innerHTML = "";
+        data.forEach(alert => {
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+            <td>${formatTime(alert.created_at)}</td>
+            <td>${alert.contract || "-"}</td>
+            <td>${alert.risk_score ?? "-"}</td>
+            <td><span class="badge ${alert.risk_level}">${alert.risk_level}</span></td>
+            <td>${(alert.issues || []).join(", ")}</td>
+          `;
+          body.appendChild(tr);
+        });
+      } catch (err) {
+        console.error("Failed to load alerts", err);
+      }
+    }
+
+    loadAlerts();
+    setInterval(loadAlerts, 5000);
+  </script>
+</body>
+</html>
