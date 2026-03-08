@@ -1,38 +1,36 @@
-## System Architecture
+# ChainSentinel AI - Architecture Diagram
 
 ```
-User / Security Dashboard
+User / Security Dashboard (Next.js)
             |
             v
-     API Layer (FastAPI)
+API Layer (FastAPI + JWT Auth)
             |
             v
-       Alert Service
+Alert Service / Orchestrator
             |
             v
-   Risk Analysis Engine
+AI Models (ML + Graph + LLM)
             |
             v
-   AI Explanation Layer
+Fraud Simulation Engine
             |
             v
-    Blockchain Listener
+Blockchain Listener (Web3.py)
             |
             v
-       BNB Chain RPC
+BNB Chain RPC
 
-Database (Redis / SQLite)
-            ^
-            |
-       Alert Service
+PostgreSQL <-> API Layer <-> Redis Cache
+OpenAI API <-> AI Explanation Layer
 ```
 
-### Component Overview
-- **User / Security Dashboard**: Web interface that shows recent alerts, risk scores, and issues.
-- **API Layer (FastAPI)**: REST endpoints for alerts, contract analysis, and health checks.
-- **Alert Service**: Persists alerts, manages storage, and serves data to the API.
-- **Risk Analysis Engine**: Heuristic detection of common scam patterns in bytecode.
-- **AI Explanation Layer**: Optional OpenAI-based layer that converts signals into human-readable explanations.
-- **Blockchain Listener**: Watches new BNB Chain blocks and detects contract deployments.
-- **BNB Chain RPC**: Data source for blocks, transactions, and contract bytecode.
-- **Database (Redis / SQLite)**: Stores alerts with Redis for speed and SQLite as fallback.
+## Component Summary
+- **Frontend**: Cybersecurity dashboard with charts, graphs, and copilot chat.
+- **Backend API**: FastAPI service for analysis, alerts, auth, and simulation.
+- **AI Models**: ML risk scoring, MEV detection, graph clustering, prediction engine.
+- **Fraud Simulator**: Generates synthetic attack scenarios for demos.
+- **Blockchain Listener**: Monitors contract deployments and transactions.
+- **PostgreSQL**: Primary data store for alerts and users.
+- **Redis**: Cache for fast alert retrieval and dashboards.
+- **OpenAI**: Natural-language explanations for findings.

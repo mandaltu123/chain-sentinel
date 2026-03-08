@@ -1,60 +1,62 @@
 # ChainSentinel AI
 
-## Project Overview
-ChainSentinel AI is an AI-powered security monitoring system for the BNB Chain ecosystem that detects malicious smart contracts, rug pulls, and risky token deployments in real time. It combines automated on-chain analysis with AI-driven explanations to help teams and investors spot threats early.
+## Problem Statement
+Web3 loses billions of dollars each year to scams, rug pulls, and MEV attacks. The speed and openness of BNB Chain make it easy for malicious actors to launch risky contracts and disappear before users can react.
 
-## What problem exists in blockchain security
-Public blockchains enable rapid token launches, but the same openness allows bad actors to deploy malicious contracts and rug pull liquidity within minutes. Many users lack the tools to evaluate smart contract risk quickly, which leads to significant financial losses.
+## How ChainSentinel AI Solves It
+ChainSentinel AI is an AI-powered security platform that detects, explains, and predicts fraud using:
+- ML risk scoring for smart contracts
+- Wallet behavior analysis
+- MEV sandwich detection
+- Graph intelligence for scam wallet networks
+- LLM-based explanations for human-readable alerts
+- Fraud simulation engine for live demo scenarios
 
-## Why scams, rug pulls, and malicious contracts are dangerous
-- Rug pulls drain liquidity immediately after hype-driven launches.
-- Malicious contract logic can block transfers, blacklist users, or mint unlimited tokens.
-- Trust erosion slows ecosystem growth and harms legitimate builders.
-
-## How ChainSentinel AI solves this problem
-ChainSentinel AI provides real-time monitoring of new contract deployments, runs heuristic risk checks, and generates human-readable explanations. Alerts are stored and served via API to power dashboards or integrations.
-
-## Architecture
+## AI Fraud Detection Architecture
 ```
-BNB Chain
-  ↓
-Block Listener
-  ↓
-Contract Detector
-  ↓
-Risk Analyzer
-  ↓
-AI Explanation Layer
-  ↓
-Alert API
-  ↓
-Security Dashboard
+Contract Bytecode -> Feature Extraction -> ML Risk Model -> Risk Score
+Wallet Signals -> Behavior Scoring -> Wallet Risk
+Transactions -> Pattern Detector -> MEV Alerts
+Wallet Graph -> NetworkX Clustering -> Scam Networks
+Signals -> Prediction Engine -> Early Warning
+Findings -> OpenAI -> Explanations
 ```
 
-## Hackathon Use Case
-- Detecting malicious contracts early so projects can warn users
-- Providing real-time monitoring for security teams and exchanges
-- Improving blockchain trust with transparent risk signals
-- Protecting investors and developers from obvious scams
-
-## Future Enhancements
-- Machine learning contract analysis with training data
-- Wallet risk scoring and exposure analysis
-- MEV attack detection and sandwich pattern alerts
-- Multi-chain monitoring (ETH, Polygon, Arbitrum, etc.)
-- Integration with wallets and explorers for user-facing warnings
-
-## Docker Support
-A Dockerfile is included to run the backend quickly:
-```bash
-docker build -f docker/Dockerfile -t chainsentinel-ai .
-docker run -p 8000:8000 chainsentinel-ai
+## System Architecture
+```
+Frontend (Next.js + Tailwind + Charts)
+            |
+            v
+Backend API (FastAPI + Alerts)
+            |
+            v
+AI Models (ML + Graph + LLM)
+            |
+            v
+Fraud Simulation Engine
+            |
+            v
+Blockchain Listener (Web3.py)
+            |
+            v
+PostgreSQL + Redis
+            |
+            v
+OpenAI API
 ```
 
-## Code Quality
-- Clean architecture with modular backend components
-- Clear, readable code and simple interfaces
-- Heuristic rules separated from API and storage layers
+## Simulation Scenarios
+- **Rug Pull Simulation:** fake token + liquidity removal + dev wallet selling
+- **Malicious Contract Simulation:** mint, blacklist, liquidity withdraw
+- **Scam Wallet Network:** coordinated wallets interacting with scam contract
+- **MEV Sandwich Attack:** attacker buy → victim buy → attacker sell
+- **Predictive Attack Warning:** high liquidity concentration + mint enabled
 
-## Goal
-ChainSentinel AI is designed to look and feel like a real blockchain security startup prototype that is easy for hackathon judges to run and understand.
+## Hackathon Relevance
+- Real-time alerts with AI explanations
+- Predictive security warnings
+- Polished cybersecurity dashboard
+- Demo-ready simulation panel and cinematic rug pull
+
+## Why It Matters for BNB Chain
+ChainSentinel AI helps protect BNB Chain by surfacing threats earlier, improving trust, and enabling safer participation for users and builders.

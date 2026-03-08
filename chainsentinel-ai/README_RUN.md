@@ -1,138 +1,121 @@
 # ChainSentinel AI - Run Guide
 
-## 1. Project setup instructions
+## 1) Installation
 ```bash
 cd chainsentinel-ai
 ```
 
-## 2. Python environment setup
-Use Python 3.11 or 3.12 (recommended for compatibility with dependencies).
+## 2) Backend setup (FastAPI)
 ```bash
 python3.11 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-## 3. Installing dependencies
+### Configure environment
 ```bash
-pip install -r requirements.txt
+export DATABASE_URL=postgresql+asyncpg://chainsentinel:chainsentinel@localhost:5432/chainsentinel
+export REDIS_URL=redis://localhost:6379/0
+export OPENAI_API_KEY=your_key_here
+export ENABLE_BLOCKCHAIN_LISTENER=false
 ```
 
-## 4. Running Redis
-Option A (local Redis):
+### Run Postgres + Redis (Docker)
 ```bash
-redis-server
+docker run --name chainsentinel-postgres -e POSTGRES_USER=chainsentinel -e POSTGRES_PASSWORD=chainsentinel -e POSTGRES_DB=chainsentinel -p 5432:5432 -d postgres:15
+docker run --name chainsentinel-redis -p 6379:6379 -d redis:7
 ```
 
-Option B (Docker Redis):
+### Initialize database tables
 ```bash
-docker run --name chainsentinel-redis -p 6379:6379 redis:7
+python -m database.init_db
 ```
 
-If Redis is not available, the backend will fall back to SQLite automatically.
-
-## 5. Running the backend
-This project uses port `8010` to avoid collisions with other services.
+### Start backend
 ```bash
 uvicorn backend.main:app --reload --port 8010
 ```
 
-The API will run on `http://localhost:8010`.
-
-## 6. Running the block listener
-You can run the listener as a separate process if desired:
+## 3) Frontend setup (Next.js)
 ```bash
-python -m backend.block_listener
+cd frontend
+npm install
+npm run dev
 ```
 
-Note: the FastAPI app also starts a listener automatically on startup.
-
-## 7. Testing API endpoints
-Basic health and alerts:
-```bash
-curl http://localhost:8010/health
-curl http://localhost:8010/alerts
+Open the UI:
+```
+http://localhost:3000
 ```
 
-Verify contract analysis path:
+## 4) Seed demo data (automatic)
+The backend seeds 15–20 demo alerts on startup if the alerts table is empty.
+
+## 5) Demo data ingestion API
 ```bash
-curl http://localhost:8010/contract/0x0000000000000000000000000000000000000000
+curl -X POST http://localhost:8010/demo/ingest
+```
+Response:
+```
+{"ingested": 12, "total_alerts": 42}
 ```
 
-Check OpenAPI to ensure endpoints are loaded:
+## 6) Running simulations
 ```bash
-curl http://localhost:8010/openapi.json
+curl -X POST http://localhost:8010/simulate/rugpull
+curl -X POST http://localhost:8010/simulate/malicious_contract
+curl -X POST http://localhost:8010/simulate/scam_network
+curl -X POST http://localhost:8010/simulate/mev_sandwich
+curl -X POST http://localhost:8010/simulate/predictive_attack
 ```
 
-### Testing with synthetic bytecode (always works)
-Use a bytecode sample that contains keywords the heuristic rules detect:
+## 7) Running the AI models
+### Contract risk analysis
 ```bash
-curl -X POST http://localhost:8010/analyze \
+curl -X POST http://localhost:8010/analyze/contract \
   -H "Content-Type: application/json" \
-  -d '{
-    "bytecode": "0x6000604052348015600f57600080fd5b506040516020806101238339810180604052810190808051820192919050505b806000819055505b6000819055507f6d696e746f776e6572000000000000000000000000000000000000000000000060009054906101000a900473ffffffffffffffffffffffffffffffffffffffff16ff"
-  }'
+  -d '{"bytecode": "0xDEMO_MINT_BLACKLIST"}'
 ```
 
-To also populate the dashboard, add `?store=true`:
+### Wallet risk analysis
 ```bash
-curl -X POST "http://localhost:8010/analyze?store=true" \
+curl -X POST http://localhost:8010/analyze/wallet \
   -H "Content-Type: application/json" \
-  -d '{
-    "bytecode": "0x6000604052348015600f57600080fd5b506040516020806101238339810180604052810190808051820192919050505b806000819055505b6000819055507f6d696e746f776e6572000000000000000000000000000000000000000000000060009054906101000a900473ffffffffffffffffffffffffffffffffffffffff16ff"
-  }'
+  -d '{"wallet": "0xWALLET", "risky_contract_interactions": 2, "token_deployments": 1, "suspicious_trades": 2, "liquidity_removals": 1}'
 ```
 
-### Testing with a real contract address
-Replace `0xREAL_CONTRACT_ADDRESS` with a known contract on BNB Chain:
+### MEV detection
 ```bash
-curl http://localhost:8010/contract/0xREAL_CONTRACT_ADDRESS
-```
-
-### Generating dashboard data
-The dashboard shows alerts created by the block listener. To generate data:
-1. Keep the backend running.
-2. Run the listener in a separate terminal:
-```bash
-python -m backend.block_listener
-```
-3. Wait a few minutes for new contract deployments, then refresh:
-```bash
-curl http://localhost:8010/alerts
-```
-
-If you want immediate demo data, use `POST /analyze?store=true` (see above) to save an alert.
-
-## 8. Opening dashboard
-Open in a browser:
-```
-http://localhost:8010/
-```
-
-If you prefer a static file, you can open:
-```
-frontend/dashboard.html
-```
-
-## 9. Example curl commands
-```bash
-curl http://localhost:8010/alerts?limit=5
-curl http://localhost:8010/contract/0x0000000000000000000000000000000000000000
-```
-
-## 10. Example contract analysis request
-```bash
-curl -X POST http://localhost:8010/analyze \
+curl -X POST http://localhost:8010/detect/mev \
   -H "Content-Type: application/json" \
-  -d '{"address": "0x0000000000000000000000000000000000000000"}'
+  -d '{"sequence": [{"role": "attacker_buy"}, {"role": "victim_buy"}, {"role": "attacker_sell"}]}'
 ```
 
-## 11. Test report template
-See `TEST_REPORT.md` for a copy/paste-friendly report you can share with clients or judges.
-
-## Optional environment variables
+## 8) Enable blockchain listener (optional)
 ```bash
-export BSC_RPC_URL=https://bsc-dataseed.binance.org
-export REDIS_URL=redis://localhost:6379/0
-export OPENAI_API_KEY=your_key_here
+export ENABLE_BLOCKCHAIN_LISTENER=true
 ```
+Then restart the backend.
+
+Notes:
+- The public BNB RPC endpoint is free but rate-limited.
+- For production, use a paid provider (Ankr, QuickNode, Alchemy, etc.).
+
+## 9) Docker Compose (full stack)
+```bash
+docker compose up --build
+```
+
+Backend: `http://localhost:8010`  
+Frontend: `http://localhost:3000`
+
+## 10) Admin login (demo-only)
+Login credentials:
+- Email: `admin@4321`
+- Password: `admin123`
+
+## 11) One-command startup (backend + frontend + listener)
+```bash
+./scripts/start_all.sh
+```
+This starts the backend on `8010`, the frontend on `3000`, and enables the blockchain listener via `ENABLE_BLOCKCHAIN_LISTENER=true`.
