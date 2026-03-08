@@ -1,4 +1,6 @@
 import asyncio
+import time
+import uuid
 from pathlib import Path
 from typing import List, Optional
 
@@ -84,7 +86,7 @@ async def contract(address: str) -> AlertResponse:
 
 
 @app.post("/analyze", response_model=AlertResponse)
-async def analyze(request: AnalyzeRequest) -> AlertResponse:
+async def analyze(request: AnalyzeRequest, store: bool = False) -> AlertResponse:
     if not request.address and not request.bytecode:
         raise HTTPException(status_code=400, detail="address or bytecode required")
 
@@ -99,10 +101,25 @@ async def analyze(request: AnalyzeRequest) -> AlertResponse:
     analysis = analyze_contract(bytecode)
     explanation = await generate_explanation(analysis["issues"], analysis["risk_level"])
 
-    return AlertResponse(
+    response = AlertResponse(
         contract=address,
         riskScore=analysis["risk_score"],
         riskLevel=analysis["risk_level"],
         issues=analysis["issues"],
         explanation=explanation,
     )
+    if store:
+        await alert_store.init()
+        await alert_store.add_alert(
+            {
+                "id": str(uuid.uuid4()),
+                "contract": address,
+                "risk_score": analysis["risk_score"],
+                "risk_level": analysis["risk_level"],
+                "issues": analysis["issues"],
+                "explanation": explanation,
+                "tx_hash": None,
+                "created_at": time.time(),
+            }
+        )
+    return response
