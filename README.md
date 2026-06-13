@@ -1,5 +1,12 @@
 # ChainSentinel AI
 
+![Python](https://img.shields.io/badge/Python-3.11+-blue?logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-green?logo=fastapi&logoColor=white)
+![scikit-learn](https://img.shields.io/badge/scikit--learn-ML-orange?logo=scikitlearn&logoColor=white)
+![Web3](https://img.shields.io/badge/Web3.py-Ethereum-8A2BE2)
+![Docker](https://img.shields.io/badge/Docker-Compose-blue?logo=docker&logoColor=white)
+![License](https://img.shields.io/badge/License-MIT-yellow)
+
 **Real-time blockchain fraud detection with AI-powered risk scoring.** Monitors Ethereum transactions live, scores them using an ML model and OpenAI-powered explainer, and surfaces alerts via a React dashboard with full audit trail.
 
 ## What It Does
@@ -76,3 +83,7 @@ ChainSentinelAI/
 │   └── requirements.txt
 └── README.md
 ```
+
+## License
+
+MIT — see [LICENSE](LICENSE)
