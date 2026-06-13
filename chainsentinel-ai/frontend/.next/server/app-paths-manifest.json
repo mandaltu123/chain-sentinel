@@ -1,8 +1,0 @@
-{
-  "/mev/page": "app/mev/page.js",
-  "/simulation/page": "app/simulation/page.js",
-  "/dashboard/page": "app/dashboard/page.js",
-  "/login/page": "app/login/page.js",
-  "/network/page": "app/network/page.js",
-  "/copilot/page": "app/copilot/page.js"
-}

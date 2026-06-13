@@ -25,3 +25,9 @@ build/
 *.egg-info/
 .pytest_cache/
 .mypy_cache/
+
+# Next.js build cache
+.next/
+out/
+*.pack.gz
+*.pack.gz.old
